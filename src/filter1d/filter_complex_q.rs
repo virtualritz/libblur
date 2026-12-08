@@ -35,7 +35,7 @@ use crate::filter1d::filter_scan::is_symmetric_1d;
 use crate::filter1d::to_approx_storage_complex::{ApproxComplexLevel, ToApproxStorageComplex};
 use crate::primitives::PrimitiveCast;
 use crate::safe_math::{SafeAdd, SafeMul};
-use crate::{BlurError, BlurImage, BlurImageMut, EdgeMode2D, Scalar, ThreadingPolicy};
+use crate::{BlurError, BlurImage, BlurImageMut, EdgeMode, EdgeMode2D, Scalar, ThreadingPolicy};
 use novtb::{ParallelZonedIterator, TbSliceMut};
 use num_complex::Complex;
 use num_traits::{MulAdd, Num};
@@ -209,7 +209,12 @@ where
         edge_modes.vertical,
         (0..N)
             .map(|x| Complex {
-                re: border_constant[x].cast_(),
+                re: (if edge_modes.vertical == EdgeMode::Constant {
+                    border_constant[x]
+                } else {
+                    0.0
+                })
+                .cast_(),
                 im: 0f64.cast_(),
             })
             .collect::<Vec<Complex<I>>>()

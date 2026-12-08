@@ -223,7 +223,14 @@ where
         column_kernel_shape,
         edge_modes.vertical,
         (0..N)
-            .map(|x| border_constant[x].cast_())
+            .map(|x| {
+                (if edge_modes.vertical == EdgeMode::Constant {
+                    border_constant[x]
+                } else {
+                    0.0
+                })
+                .cast_()
+            })
             .collect::<Vec<T>>()
             .try_into()
             .unwrap(),

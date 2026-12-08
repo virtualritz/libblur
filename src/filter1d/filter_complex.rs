@@ -169,7 +169,12 @@ where
         edge_modes.vertical,
         (0..N)
             .map(|x| Complex {
-                re: border_constant[x].cast_(),
+                re: (if edge_modes.vertical == EdgeMode::Constant {
+                    border_constant[x]
+                } else {
+                    0.0
+                })
+                .cast_(),
                 im: 0f64.cast_(),
             })
             .collect::<Vec<Complex<F>>>()
